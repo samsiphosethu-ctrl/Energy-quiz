@@ -1,0 +1,620 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Find Your Energy Gummy Match</title>
+<style>
+body {
+  margin: 0;
+  padding: 0;
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+
+.qz-wrap {
+  background: #F2F5F3;
+  min-height: 100vh;
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  padding: 32px 16px 48px;
+}
+
+.qz-card {
+  background: #FFFFFF;
+  border-radius: 20px;
+  max-width: 460px;
+  width: 100%;
+  padding: 36px 32px 32px;
+  box-shadow: 0 2px 32px rgba(27, 58, 47, 0.11), 0 1px 4px rgba(27, 58, 47, 0.06);
+  position: relative;
+  overflow: hidden;
+}
+.qz-card::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 4px;
+  background: #1B3A2F;
+  border-radius: 20px 20px 0 0;
+}
+
+.qz-progress-track {
+  background: #EAF0EC;
+  border-radius: 99px;
+  height: 5px;
+  margin-bottom: 26px;
+  overflow: hidden;
+}
+.qz-progress-fill {
+  height: 100%;
+  background: #1B3A2F;
+  border-radius: 99px;
+  transition: width 0.45s cubic-bezier(0.4, 0, 0.2, 1);
+  width: 0%;
+}
+
+.qz-step-label {
+  font-size: 0.7rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.11em;
+  color: #5C8A6E;
+  margin-bottom: 8px;
+  display: block;
+}
+.qz-question {
+  font-size: 1.2rem;
+  font-weight: 700;
+  color: #1B3A2F;
+  line-height: 1.3;
+  margin-bottom: 20px;
+}
+
+.qz-answers {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+.qz-answer {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  background: #F7FAF8;
+  border: 1.5px solid #D8E8DE;
+  border-radius: 12px;
+  padding: 13px 16px;
+  font-size: 0.93rem;
+  font-weight: 500;
+  color: #1B3A2F;
+  cursor: pointer;
+  text-align: left;
+  transition: background 0.16s ease, border-color 0.16s ease, transform 0.14s ease, box-shadow 0.16s ease;
+  width: 100%;
+  font-family: inherit;
+  line-height: 1.35;
+}
+.qz-answer:hover {
+  background: #EAF3ED;
+  border-color: #1B3A2F;
+  transform: translateY(-1px);
+  box-shadow: 0 3px 10px rgba(27, 58, 47, 0.10);
+}
+.qz-answer.selected {
+  background: #1B3A2F;
+  border-color: #1B3A2F;
+  color: #FFFFFF;
+  transform: translateY(-1px);
+  box-shadow: 0 4px 14px rgba(27, 58, 47, 0.22);
+}
+.qz-answer .qz-emoji {
+  font-size: 1.2rem;
+  line-height: 1;
+  flex-shrink: 0;
+  width: 26px;
+  text-align: center;
+}
+
+.qz-screen { display: none; }
+.qz-screen.active {
+  display: block;
+  animation: qzFadeIn 0.28s ease forwards;
+}
+@keyframes qzFadeIn {
+  from { opacity: 0; transform: translateX(14px); }
+  to   { opacity: 1; transform: translateX(0); }
+}
+
+/* Intro */
+.qz-intro-emoji { font-size: 2.6rem; display: block; margin-bottom: 12px; }
+.qz-intro-title {
+  font-size: 1.38rem;
+  font-weight: 700;
+  color: #1B3A2F;
+  margin-bottom: 8px;
+  line-height: 1.25;
+}
+.qz-intro-sub {
+  font-size: 0.93rem;
+  color: #6B7280;
+  line-height: 1.6;
+  margin-bottom: 22px;
+}
+.qz-intro-meta {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-bottom: 26px;
+}
+.qz-meta-pill {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  background: #EAF3ED;
+  border-radius: 99px;
+  padding: 5px 11px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: #1B3A2F;
+}
+.qz-start-btn {
+  background: #1B3A2F;
+  color: #FFFFFF;
+  border: none;
+  border-radius: 12px;
+  padding: 15px 28px;
+  font-size: 1rem;
+  font-weight: 700;
+  cursor: pointer;
+  font-family: inherit;
+  width: 100%;
+  transition: background 0.18s ease, transform 0.14s ease, box-shadow 0.18s ease;
+}
+.qz-start-btn:hover {
+  background: #142d24;
+  transform: translateY(-2px);
+  box-shadow: 0 6px 18px rgba(27, 58, 47, 0.22);
+}
+
+/* Result */
+.qz-result-accent {
+  border-radius: 14px;
+  padding: 20px 18px;
+  margin-bottom: 18px;
+  position: relative;
+  overflow: hidden;
+}
+.qz-result-accent::after {
+  content: '';
+  position: absolute;
+  top: -20px; right: -20px;
+  width: 80px; height: 80px;
+  border-radius: 50%;
+  background: rgba(255,255,255,0.22);
+  pointer-events: none;
+}
+.qz-result-icon { font-size: 1.9rem; display: block; margin-bottom: 6px; }
+.qz-result-badge {
+  display: inline-block;
+  padding: 3px 10px;
+  border-radius: 99px;
+  font-size: 0.65rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  margin-bottom: 7px;
+  background: rgba(255,255,255,0.42);
+}
+.qz-result-title {
+  font-size: 1.1rem;
+  font-weight: 700;
+  line-height: 1.25;
+}
+
+.qz-result-desc {
+  font-size: 0.91rem;
+  color: #374151;
+  line-height: 1.65;
+  margin-bottom: 16px;
+}
+.qz-result-desc p { margin: 0 0 0.7rem 0; }
+.qz-result-desc p:last-child { margin-bottom: 0; }
+
+.qz-cta-link {
+  display: block;
+  background: #1B3A2F;
+  color: #FFFFFF;
+  text-decoration: none;
+  text-align: center;
+  padding: 13px 18px;
+  border-radius: 12px;
+  font-weight: 700;
+  font-size: 0.92rem;
+  transition: background 0.18s ease, transform 0.14s ease;
+  margin-bottom: 10px;
+}
+.qz-cta-link:hover {
+  background: #142d24;
+  color: #FFFFFF;
+  transform: translateY(-1px);
+}
+.qz-cta-link-secondary {
+  display: block;
+  background: transparent;
+  color: #1B3A2F;
+  text-decoration: none;
+  text-align: center;
+  padding: 11px 18px;
+  border-radius: 12px;
+  font-weight: 600;
+  font-size: 0.88rem;
+  border: 1.5px solid #C0D0BC;
+  transition: background 0.16s ease, border-color 0.16s ease;
+  margin-bottom: 10px;
+}
+.qz-cta-link-secondary:hover {
+  background: #EAF3ED;
+  border-color: #1B3A2F;
+  color: #1B3A2F;
+}
+
+.qz-retake-btn {
+  display: block;
+  width: 100%;
+  background: transparent;
+  border: 1.5px solid #D8E8DE;
+  border-radius: 12px;
+  padding: 11px 18px;
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: #6B7280;
+  cursor: pointer;
+  font-family: inherit;
+  transition: background 0.16s ease, border-color 0.16s ease;
+  text-align: center;
+  margin-bottom: 14px;
+}
+.qz-retake-btn:hover {
+  background: #EAF3ED;
+  border-color: #1B3A2F;
+  color: #1B3A2F;
+}
+
+.qz-disclaimer {
+  font-size: 0.7rem;
+  color: #9CA3AF;
+  line-height: 1.6;
+  padding-top: 12px;
+  border-top: 1px solid #EAF0EC;
+}
+</style>
+</head>
+<body>
+
+<div class="qz-wrap">
+  <div class="qz-card">
+
+    <div class="qz-progress-track" id="qzProgressTrack" style="display:none;">
+      <div class="qz-progress-fill" id="qzProgressFill"></div>
+    </div>
+
+    <!-- INTRO -->
+    <div class="qz-screen active" id="qzScreenIntro">
+      <span class="qz-intro-emoji">&#x26A1;&#xFE0F;</span>
+      <div class="qz-intro-title">Find Your Energy Gummy Match</div>
+      <div class="qz-intro-sub">Not all energy gummies work the same way. Answer 4 quick questions and we'll point you toward the right option for your situation.</div>
+      <div class="qz-intro-meta">
+        <div class="qz-meta-pill">&#x23F1;&#xFE0F; Under 1 minute</div>
+        <div class="qz-meta-pill">&#x2705; 4 questions</div>
+        <div class="qz-meta-pill">&#x1F3AF; Personalised result</div>
+      </div>
+      <button class="qz-start-btn" onclick="qzStart()">Find My Match &#x2192;</button>
+    </div>
+
+    <!-- QUESTIONS (JS rendered) -->
+    <div class="qz-screen" id="qzScreenQ">
+      <span class="qz-step-label" id="qzStepLabel"></span>
+      <div class="qz-question" id="qzQuestionText"></div>
+      <div class="qz-answers" id="qzAnswerList"></div>
+    </div>
+
+    <!-- RESULT -->
+    <div class="qz-screen" id="qzScreenResult">
+      <div class="qz-result-accent" id="qzResultAccent">
+        <span class="qz-result-icon" id="qzResultIcon"></span>
+        <div class="qz-result-badge" id="qzResultBadge"></div>
+        <div class="qz-result-title" id="qzResultTitle"></div>
+      </div>
+      <div class="qz-result-desc" id="qzResultDesc"></div>
+      <a class="qz-cta-link"           id="qzResultCta"      href="#" target="_blank" style="display:none;"></a>
+      <a class="qz-cta-link-secondary" id="qzResultCtaAlt"   href="#" target="_blank" style="display:none;"></a>
+      <button class="qz-retake-btn" onclick="qzReset()">&#x21A9; Retake the quiz</button>
+      <div class="qz-disclaimer" id="qzResultDisclaimer" style="display:none;"></div>
+    </div>
+
+  </div>
+</div>
+
+<script>
+  // ── Questions ────────────────────────────────────────────────────────────
+  var QZ_QUESTIONS = [
+    {
+      text: "What's your relationship with caffeine?",
+      answers: [
+        { emoji: "&#x2615;", text: "We get on great. No issues at all.",         value: "loves"     },
+        { emoji: "&#x26A1;", text: "It can make me feel on edge or jittery",      value: "sensitive" },
+        { emoji: "&#x1F6AB;", text: "I prefer to skip it altogether",             value: "avoids"    }
+      ]
+    },
+    {
+      text: "What are you mainly hoping for?",
+      answers: [
+        { emoji: "&#x1F4BC;", text: "Focus and mental clarity for work or study", value: "focus"    },
+        { emoji: "&#x1F3C3;", text: "Fuel for a run, ride, or long workout",      value: "athletic" },
+        { emoji: "&#x1F331;", text: "Everyday wellness and general support",      value: "wellness" }
+      ]
+    },
+    {
+      text: "When does your energy usually dip?",
+      answers: [
+        { emoji: "&#x2600;&#xFE0F;", text: "Morning. I struggle to get going.",  value: "morning"   },
+        { emoji: "&#x1F324;&#xFE0F;", text: "Mid-afternoon. The classic 3pm wall.", value: "afternoon" },
+        { emoji: "&#x1F319;",          text: "Later in the day",                  value: "evening"   }
+      ]
+    },
+    {
+      // Q4 only shown when routing toward a Mood hemp product
+      text: "How would you describe your ideal experience?",
+      answers: [
+        { emoji: "&#x1F33F;", text: "Gentle and easy. I want to ease in.",       value: "mild"   },
+        { emoji: "&#x2728;",  text: "More pronounced. I want to really feel it.", value: "medium" }
+      ]
+    }
+  ];
+
+  // ── Results ──────────────────────────────────────────────────────────────
+  var QZ_RESULTS = {
+    caffeine: {
+      icon:        "&#x2615;",
+      badge:       "Caffeine-Based",
+      title:       "Caffeine Gummies Could Be a Good Fit",
+      accentBg:    "#FDF0E4",
+      accentColor: "#7A4A1E",
+      desc:        "<p>You get on well with caffeine, so a chewable format can give you a convenient serving whenever you need it. Effects can kick in relatively quickly for many people.</p><p>The key thing to watch: total daily intake across all sources. Coffee, tea, chocolate, energy drinks. They all count. Many adults choose to stay under 400mg of caffeine per day.</p>",
+      cta:         null,
+      ctaHref:     null,
+      ctaAlt:      null,
+      ctaAltHref:  null,
+      disclaimer:  null
+    },
+    morning: {
+      icon:        "&#x1F331;",
+      badge:       "Mild Potency / Hemp-Derived",
+      title:       "Mood Morning Gummies Could Be a Great Starting Point",
+      accentBg:    "#D9EDE0",
+      accentColor: "#1A4A2E",
+      desc:        "<p>You prefer to stay away from caffeine, and you're looking for a gentle introduction to hemp-derived focus support. Mood's Morning Delta-9 THC Gummies are designed for an energizing, focused mental uplift. Many users report a sense of quiet, background alertness.</p><p>The nano-enhanced formula is designed for faster onset compared to traditional edibles. Mild potency, zero caffeine. Effects vary by individual.</p>",
+      cta:         "Get a 10-count of Morning Delta-9 THC Gummies for $29",
+      ctaHref:     "https://mood.com/product/morning-delta-9-thc-gummies",
+      ctaAlt:      "Or explore the full Energized collection",
+      ctaAltHref:  "https://mood.com/collections/energized",
+      disclaimer:  "21+ only. Available in 34 states. Check the product page for your state's eligibility. THCv metabolizes into THC-COOH and may produce a positive result on standard drug test panels. Not suitable for anyone subject to workplace or legal drug screening. Effects vary by individual."
+    },
+    mindmagic: {
+      icon:        "&#x2728;",
+      badge:       "Medium Potency / Hemp-Derived",
+      title:       "Mood Mind Magic Gummies Could Be Your Match",
+      accentBg:    "#EBE3F5",
+      accentColor: "#3D2060",
+      desc:        "<p>You're looking for a more pronounced hemp-derived experience, with enhanced concentration and an elevated mood. Mind Magic THC Gummies are designed for that. Medium potency, with 9 botanical herbs and extracts to support mental clarity and focus.</p><p>Nano-enhanced for faster onset. Hemp-derived, zero caffeine. Effects vary by individual.</p>",
+      cta:         "Get a 10-count of Mind Magic THC Gummies for $39",
+      ctaHref:     "https://mood.com/product/mind-magic-thc-gummies",
+      ctaAlt:      "Or start lighter with Morning Gummies for $29",
+      ctaAltHref:  "https://mood.com/product/morning-delta-9-thc-gummies",
+      disclaimer:  "21+ only. Available in 34 states. Check the product page for your state's eligibility. THCv metabolizes into THC-COOH and may produce a positive result on standard drug test panels. Not suitable for anyone subject to workplace or legal drug screening. Effects vary by individual."
+    },
+    athletic: {
+      icon:        "&#x1F3C3;",
+      badge:       "Athletic Fuel",
+      title:       "Carbohydrate Chews Are Your Match",
+      accentBg:    "#E8E2F5",
+      accentColor: "#3D2B80",
+      desc:        "<p>For fueling a run, ride, or long workout, you need carbohydrate chews. Not a caffeine or wellness gummy. Look for products delivering 20-30g of carbohydrates per serving, designed for endurance exercise lasting 60 minutes or more.</p><p>That's real fuel for working muscles. A different product type than what's covered here, but the right one for what you're after.</p>",
+      cta:         null,
+      ctaHref:     null,
+      ctaAlt:      null,
+      ctaAltHref:  null,
+      disclaimer:  null
+    },
+    b12: {
+      icon:        "&#x1F331;",
+      badge:       "Daily Wellness",
+      title:       "B12 Wellness Gummies Could Be a Good Starting Point",
+      accentBg:    "#E2EDE5",
+      accentColor: "#234D30",
+      desc:        "<p>For ongoing daily support without caffeine, B12 combined with CoQ10 is a reasonable option. Some formulations include CoQ10 as part of a general wellness blend.</p><p>Worth knowing: commonly cited guidance suggests B12 supplementation tends to work best for people who are actually low in it. If you've tried B12 before and noticed nothing, many adults find themselves in that same position.</p>",
+      cta:         null,
+      ctaHref:     null,
+      ctaAlt:      null,
+      ctaAltHref:  null,
+      disclaimer:  null
+    }
+  };
+
+  // ── State ────────────────────────────────────────────────────────────────
+  var qzStep    = 0;
+  var qzAnswers = [];
+  // Which questions to actually show (indices into QZ_QUESTIONS)
+  var qzFlow    = [0, 1, 2]; // Q4 (index 3) added conditionally after Q2
+
+  // ── Logic ────────────────────────────────────────────────────────────────
+  function qzNeedsHempRoute(answers) {
+    // Hemp route: not athletic, and (avoids/sensitive caffeine OR focus goal)
+    var caffeine = answers[0];
+    var goal     = answers[1];
+    if (goal === "athletic") return false;
+    if (caffeine === "loves" && goal !== "focus") return false;
+    return true;
+  }
+
+  function qzGetResult(answers) {
+    var caffeine  = answers[0];
+    var goal      = answers[1];
+    var potency   = answers[3]; // may be undefined if Q4 skipped
+
+    if (goal === "athletic") return "athletic";
+    if (caffeine === "loves" && goal !== "focus") return "caffeine";
+
+    // Hemp route — potency splits Morning vs Mind Magic
+    if (potency === "medium") return "mindmagic";
+    if (potency === "mild")   return "morning";
+
+    // Fallback if Q4 somehow skipped: wellness goal -> b12, focus -> morning
+    if (goal === "wellness") return "b12";
+    return "morning";
+  }
+
+  // ── Screens ──────────────────────────────────────────────────────────────
+  function qzShow(id) {
+    var screens = document.querySelectorAll(".qz-screen");
+    for (var i = 0; i < screens.length; i++) screens[i].classList.remove("active");
+    document.getElementById(id).classList.add("active");
+  }
+
+  // ── Render question ───────────────────────────────────────────────────────
+  function qzRenderQuestion() {
+    var qIndex = qzFlow[qzStep];
+    var q      = QZ_QUESTIONS[qIndex];
+    var total  = qzFlow.length;
+
+    var track = document.getElementById("qzProgressTrack");
+    var fill  = document.getElementById("qzProgressFill");
+    track.style.display = "block";
+    setTimeout(function() {
+      fill.style.width = ((qzStep / total) * 100) + "%";
+    }, 10);
+
+    document.getElementById("qzStepLabel").textContent =
+      "Question " + (qzStep + 1) + " of " + total;
+    document.getElementById("qzQuestionText").innerHTML = q.text;
+
+    var list = document.getElementById("qzAnswerList");
+    list.innerHTML = "";
+    for (var i = 0; i < q.answers.length; i++) {
+      (function(ans) {
+        var btn = document.createElement("button");
+        btn.className = "qz-answer";
+        btn.innerHTML =
+          '<span class="qz-emoji">' + ans.emoji + '</span>' +
+          '<span>' + ans.text + '</span>';
+        btn.onclick = function() { qzPickAnswer(ans.value, btn); };
+        list.appendChild(btn);
+      })(q.answers[i]);
+    }
+
+    qzShow("qzScreenQ");
+  }
+
+  // ── Pick answer ───────────────────────────────────────────────────────────
+  function qzPickAnswer(value, btn) {
+    var btns = document.querySelectorAll(".qz-answer");
+    for (var i = 0; i < btns.length; i++) btns[i].classList.remove("selected");
+    btn.classList.add("selected");
+
+    setTimeout(function() {
+      var qIndex      = qzFlow[qzStep];
+      qzAnswers[qIndex] = value;
+
+      // After Q2 (index 1), decide whether to inject Q4
+      if (qIndex === 1) {
+        var tempAnswers = qzAnswers.slice();
+        tempAnswers[0] = qzAnswers[0];
+        if (qzNeedsHempRoute(tempAnswers)) {
+          // Ensure Q4 is in the flow after Q2 (Q3 is index 2, Q4 is index 3)
+          if (qzFlow.indexOf(3) === -1) {
+            qzFlow = [0, 1, 2, 3];
+          }
+        } else {
+          // Keep only 3 questions, remove Q4 if it was added
+          qzFlow = [0, 1, 2];
+        }
+      }
+
+      qzStep++;
+      if (qzStep < qzFlow.length) {
+        qzRenderQuestion();
+      } else {
+        qzShowResult();
+      }
+    }, 300);
+  }
+
+  // ── Show result ───────────────────────────────────────────────────────────
+  function qzShowResult() {
+    var key    = qzGetResult(qzAnswers);
+    var result = QZ_RESULTS[key];
+
+    document.getElementById("qzProgressFill").style.width = "100%";
+
+    var accent = document.getElementById("qzResultAccent");
+    accent.style.background = result.accentBg;
+    accent.style.color      = result.accentColor;
+
+    document.getElementById("qzResultIcon").innerHTML    = result.icon;
+    document.getElementById("qzResultBadge").innerHTML   = result.badge;
+    document.getElementById("qzResultBadge").style.color = result.accentColor;
+    document.getElementById("qzResultTitle").innerHTML   = result.title;
+    document.getElementById("qzResultTitle").style.color = result.accentColor;
+    document.getElementById("qzResultDesc").innerHTML    = result.desc;
+
+    var ctaEl = document.getElementById("qzResultCta");
+    if (result.cta && result.ctaHref) {
+      ctaEl.textContent   = result.cta;
+      ctaEl.href          = result.ctaHref;
+      ctaEl.style.display = "block";
+    } else {
+      ctaEl.style.display = "none";
+    }
+
+    var ctaAltEl = document.getElementById("qzResultCtaAlt");
+    if (result.ctaAlt && result.ctaAltHref) {
+      ctaAltEl.textContent   = result.ctaAlt;
+      ctaAltEl.href          = result.ctaAltHref;
+      ctaAltEl.style.display = "block";
+    } else {
+      ctaAltEl.style.display = "none";
+    }
+
+    var discEl = document.getElementById("qzResultDisclaimer");
+    if (result.disclaimer) {
+      discEl.textContent   = result.disclaimer;
+      discEl.style.display = "block";
+    } else {
+      discEl.style.display = "none";
+    }
+
+    qzShow("qzScreenResult");
+  }
+
+  // ── Start / Reset ─────────────────────────────────────────────────────────
+  function qzStart() {
+    qzStep    = 0;
+    qzAnswers = [];
+    qzFlow    = [0, 1, 2];
+    qzRenderQuestion();
+  }
+
+  function qzReset() {
+    qzStep    = 0;
+    qzAnswers = [];
+    qzFlow    = [0, 1, 2];
+    document.getElementById("qzProgressTrack").style.display = "none";
+    document.getElementById("qzProgressFill").style.width    = "0%";
+    qzShow("qzScreenIntro");
+  }
+</script>
+
+</body>
+</html>
